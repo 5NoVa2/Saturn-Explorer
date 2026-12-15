@@ -1,0 +1,3 @@
+SATURN EXPLORER 1.0 — experimental build
+Install via SillyTavern Extensions > Install Extension using https://github.com/5NoVa2/Saturn-Explorer. Refresh and open the floating Saturn Explorer button.
+This build uses the public Chub search endpoint directly, with safe-content search requested, heuristic ranking, favorites, tag filtering and provider links for manual card download/import. No paid API or dependencies. Browser CORS and provider schema may prevent live search; this has not been live-tested. Other providers, AI embeddings and direct imports are not implemented yet. Favorites are stored in browser localStorage. Searches go to Chub; this is not offline/private search.
