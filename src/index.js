@@ -96,7 +96,7 @@ import {
 } from './services/corsProxy.js';
 
 // Extension version (from manifest.json)
-const EXTENSION_VERSION = '2.0.0';
+const EXTENSION_VERSION = '2.1.0';
 
 // Extension name and settings
 const extensionName = 'SaturnExplorer';
@@ -3137,6 +3137,41 @@ function createCleanBotBrowserMenu(options = {}) {
         tabContent.appendChild(bottomActions);
     });
 
+    const unified = document.createElement('section');
+    unified.style.cssText='padding:10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center';
+    unified.innerHTML='<button class="menu_button" type="button" data-sx-toggle>🌐 All sources</button><div data-sx-form hidden style="width:100%"><input class="text_pole" data-sx-query placeholder="Search all providers"><input class="text_pole" data-sx-tags placeholder="Required tags, comma separated"><input class="text_pole" data-sx-exclude placeholder="Excluded tags, comma separated"><button class="menu_button" data-sx-search>Search</button><span data-sx-status></span></div>';
+    unified.querySelector('[data-sx-toggle]').onclick=()=>{const f=unified.querySelector('[data-sx-form]');f.hidden=!f.hidden};
+    unified.querySelector('[data-sx-search]').onclick=async()=>{
+        const button=unified.querySelector('[data-sx-search]'), status=unified.querySelector('[data-sx-status]');
+        const q=unified.querySelector('[data-sx-query]').value.trim();
+        const split=v=>v.toLowerCase().split(',').map(x=>x.trim()).filter(Boolean);
+        const tags=split(unified.querySelector('[data-sx-tags]').value), exclude=split(unified.querySelector('[data-sx-exclude]').value);
+        const query=q||tags[0]||'';
+        button.disabled=true;status.textContent='Searching 9 providers…';
+        const jobs={
+            chub:async()=>{const r=await searchChubCards({search:query,limit:100,nsfw:false});return (r?.data?.nodes||r?.nodes||[]).map(transformChubCard)},
+            character_tavern:()=>searchCharacterTavern({query,limit:100}),
+            jannyai:async()=>{const r=await searchJannyCharacters({search:query,page:1,limit:40});return (r.results?.[0]?.hits||[]).map(transformJannyCard)},
+            wyvern:async()=>{const r=await searchWyvernCharacters({search:query,page:1,limit:40,hideNsfw:true});return (r.characters||[]).map(transformWyvernCard)},
+            risuai_realm:async()=>{const r=await searchRisuRealm({search:query,page:1,nsfw:false});return (r.cards||[]).map(transformRisuRealmCard)},
+            backyard:async()=>{const r=await searchBackyardCharacters({search:query,type:'sfw'});return (r.characters||[]).map(transformBackyardCard)},
+            sakura:async()=>{const r=await searchSakuraCharacters({search:query,offset:0,limit:24,allowNsfw:false});return (r.characters||[]).map(transformSakuraCard)},
+            saucepan:async()=>{const r=await searchSaucepanCompanions({search:query,offset:0,limit:24,nsfw:false});return (r.characters||[]).map(transformSaucepanCard)},
+            botbooru:async()=>{const r=await searchBotbooruPosts({search:query,offset:0,limit:24,sfwOnly:true});return (r.posts||[]).map(transformBotbooruCard)}
+        };
+        try{
+            const results=await Promise.allSettled(Object.entries(jobs).map(async ([source,fn])=>{let timer;try{const cards=await Promise.race([fn(),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('Timeout')),25000)})]);return (cards||[]).map(c=>({...c,sourceService:c.sourceService||source}))}finally{clearTimeout(timer)}}));
+            const seen=new Set();const cards=results.flatMap(r=>r.status==='fulfilled'?r.value:[]).filter(c=>{
+                const raw=c.tags||c.topics||[];const t=(Array.isArray(raw)?raw:String(raw).split(',')).map(x=>String(x?.name||x).trim().toLowerCase());
+                if(!tags.every(x=>t.includes(x))||exclude.some(x=>t.includes(x)))return false;
+                const key=String(c.name||c.title||'').toLowerCase().trim()+'|'+String(c.creator||c.author||'').toLowerCase().trim();
+                if(key!=='|'&&seen.has(key))return false;seen.add(key);return true;
+            });
+            status.textContent=cards.length+' matches; '+results.filter(r=>r.status==='rejected').length+' providers unavailable';
+            if(cards.length)await createCardBrowser('All sources',cards,state,extensionName,extension_settings,showCardDetailWrapper);
+        }catch(e){status.textContent='Search failed: '+e.message}finally{button.disabled=false}
+    };
+    menu.appendChild(unified);
     menu.appendChild(menuContent);
 
     document.body.appendChild(overlay);
