@@ -6,4 +6,6 @@
 
 #sx-character-launch{flex:0 0 auto;cursor:pointer;align-self:center}#sx-native-nav{display:none!important}
 
-#sx-root{position:fixed!important;inset:0!important;margin:0!important;width:100vw!important;height:100dvh!important;max-width:none!important;max-height:none!important;border:0!important;box-sizing:border-box!important;overflow:auto!important}#sx-root::backdrop{background:#10111a}#sx-root:not([open]){display:none!important}
+#sx-root{position:fixed!important;inset:0!important;margin:0!important;width:100vw!important;height:100dvh!important;max-width:none!important;max-height:none!important;border:0!important;box-sizing:border-box!important;overflow:auto!important}#sx-root::backdrop{background:#10111a}
+
+#sx-root:not([hidden]){display:block!important;position:fixed!important;inset:0!important;transform:none!important;opacity:1!important;visibility:visible!important;z-index:2147483647!important;pointer-events:auto!important;background:#10111a!important;overflow-y:auto!important;overscroll-behavior:contain}#sx-root[hidden]{display:none!important}#sx-root header{position:sticky;top:0;background:#10111a;z-index:2}
