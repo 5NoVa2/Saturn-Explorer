@@ -6,7 +6,7 @@
   "js": "src/index.js",
   "css": "src/styles/main.css",
   "author": "",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "homePage": "https://github.com/5NoVa2/Saturn-Explorer",
   "description": "A full-screen SillyTavern browser for character cards, lorebooks, collections, trends, and your local library."
 }
