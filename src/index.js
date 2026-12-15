@@ -96,7 +96,7 @@ import {
 } from './services/corsProxy.js';
 
 // Extension version (from manifest.json)
-const EXTENSION_VERSION = '2.2.0';
+const EXTENSION_VERSION = '2.3.0';
 
 // Extension name and settings
 const extensionName = 'SaturnExplorer';
@@ -3158,6 +3158,15 @@ function createCleanBotBrowserMenu(options = {}) {
             sakura:async()=>{const r=await searchSakuraCharacters({search:query,offset:0,limit:24,allowNsfw:false});return (r.characters||[]).map(transformSakuraCard)},
             saucepan:async()=>{const r=await searchSaucepanCompanions({search:query,offset:0,limit:24,nsfw:false});return (r.characters||[]).map(transformSaucepanCard)},
             botbooru:async()=>{const r=await searchBotbooruPosts({search:query,offset:0,limit:24,sfwOnly:true});return (r.posts||[]).map(transformBotbooruCard)}
+        };
+        jobs.charavault=async()=>{
+            const params=new URLSearchParams({q:q,tags:tags.join(','),nsfw:'false',limit:'100',sort:'most_downloaded'});
+            const response=await fetch('https://charavault.net/api/cards?'+params,{credentials:'omit'});
+            if(!response.ok)throw Error('CharaVault HTTP '+response.status);
+            const data=await response.json();
+            const list=Array.isArray(data)?data:data.cards||data.results||data.data?.cards||data.data||[];
+            if(!Array.isArray(list))throw Error('Unknown CharaVault response');
+            return list.map(x=>{const d=x.data||x;const path=String(x.path||[x.folder,x.file||x.filename].filter(Boolean).join('/'));const url=path?'https://charavault.net/cards/'+path.split('/').map(encodeURIComponent).join('/'):'https://charavault.net/';return {...d,name:d.name||d.title||x.filename||'',description:d.description||'',tags:d.tags||x.tags||[],creator:d.creator||x.creator||'',imageUrl:url,avatar:url,downloadUrl:url,sourceUrl:url,sourceService:'charavault'}});
         };
         const catalogInput=unified.querySelector('[data-sx-catalog]');
         const catalogs=catalogInput.value.split(',').map(x=>x.trim()).filter(Boolean).slice(0,10);
