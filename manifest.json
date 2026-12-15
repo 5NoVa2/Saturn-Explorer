@@ -1,10 +1,12 @@
 {
-  "display_name": "Saturn Character Explorer",
-  "loading_order": 110,
+  "display_name": "Saturn Explorer",
+  "loading_order": 100,
   "requires": [],
   "optional": [],
-  "js": "index.js",
-  "css": "style.css",
-  "author": "Saturn",
-  "version": "1.0.8"
+  "js": "src/index.js",
+  "css": "src/styles/main.css",
+  "author": "",
+  "version": "2.0.0",
+  "homePage": "https://github.com/5NoVa2/Saturn-Explorer",
+  "description": "A full-screen SillyTavern browser for character cards, lorebooks, collections, trends, and your local library."
 }

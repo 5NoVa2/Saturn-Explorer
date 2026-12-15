@@ -96,10 +96,10 @@ import {
 } from './services/corsProxy.js';
 
 // Extension version (from manifest.json)
-const EXTENSION_VERSION = '1.0.3';
+const EXTENSION_VERSION = '2.0.0';
 
 // Extension name and settings
-const extensionName = 'STCardsBrowser';
+const extensionName = 'SaturnExplorer';
 
 // State management
 const state = {
@@ -3247,14 +3247,14 @@ function toggleBotMenu() {
 
 // Add bot button to character list panel
 function addBotButton() {
-    if ($('#rm_button_bot').length > 0) {
+    if ($('#rm_button_saturn').length > 0) {
         return;
     }
 
     const botButton = $('<div>', {
-        id: 'rm_button_bot',
+        id: 'rm_button_saturn',
         class: 'menu_button fa-solid fa-robot',
-        title: 'STCardsBrowser',
+        title: 'Saturn Explorer',
         'data-i18n': '[title]STCardsBrowser'
     });
 
