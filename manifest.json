@@ -3,10 +3,10 @@
   "loading_order": 100,
   "requires": [],
   "optional": [],
-  "js": "src/index.js",
-  "css": "src/styles/main.css",
+  "js": "index.js",
+  "css": "saturn.css",
   "author": "",
-  "version": "2.3.0",
+  "version": "3.0.0",
   "homePage": "https://github.com/5NoVa2/Saturn-Explorer",
-  "description": "A full-screen SillyTavern browser for character cards, lorebooks, collections, trends, and your local library."
+  "description": "Independent Saturn character discovery"
 }
