@@ -21,7 +21,7 @@ const serviceIconFiles = {
 export const SERVICE_ICON_URLS = Object.fromEntries(
     Object.entries(serviceIconFiles).map(([id, file]) => [
         id,
-        new URL(`../../../assets/images/service-icons/${file}`, import.meta.url).href,
+        `https://raw.githubusercontent.com/Nulliik/STCardsBrowser/main/assets/images/service-icons/${file}`,
     ]),
 );
 
