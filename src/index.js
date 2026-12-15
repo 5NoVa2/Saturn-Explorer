@@ -96,7 +96,7 @@ import {
 } from './services/corsProxy.js';
 
 // Extension version (from manifest.json)
-const EXTENSION_VERSION = '2.1.0';
+const EXTENSION_VERSION = '2.2.0';
 
 // Extension name and settings
 const extensionName = 'SaturnExplorer';
@@ -3139,7 +3139,7 @@ function createCleanBotBrowserMenu(options = {}) {
 
     const unified = document.createElement('section');
     unified.style.cssText='padding:10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center';
-    unified.innerHTML='<button class="menu_button" type="button" data-sx-toggle>🌐 All sources</button><div data-sx-form hidden style="width:100%"><input class="text_pole" data-sx-query placeholder="Search all providers"><input class="text_pole" data-sx-tags placeholder="Required tags, comma separated"><input class="text_pole" data-sx-exclude placeholder="Excluded tags, comma separated"><button class="menu_button" data-sx-search>Search</button><span data-sx-status></span></div>';
+    unified.innerHTML='<button class="menu_button" type="button" data-sx-toggle>🌐 All sources</button><div data-sx-form hidden style="width:100%"><input class="text_pole" data-sx-query placeholder="Search all providers"><input class="text_pole" data-sx-tags placeholder="Required tags, comma separated"><input class="text_pole" data-sx-exclude placeholder="Excluded tags, comma separated"><input class="text_pole" data-sx-catalog placeholder="Optional public JSON catalog URLs, comma separated"><button class="menu_button" data-sx-search>Search</button><span data-sx-status></span></div>';
     unified.querySelector('[data-sx-toggle]').onclick=()=>{const f=unified.querySelector('[data-sx-form]');f.hidden=!f.hidden};
     unified.querySelector('[data-sx-search]').onclick=async()=>{
         const button=unified.querySelector('[data-sx-search]'), status=unified.querySelector('[data-sx-status]');
@@ -3159,6 +3159,24 @@ function createCleanBotBrowserMenu(options = {}) {
             saucepan:async()=>{const r=await searchSaucepanCompanions({search:query,offset:0,limit:24,nsfw:false});return (r.characters||[]).map(transformSaucepanCard)},
             botbooru:async()=>{const r=await searchBotbooruPosts({search:query,offset:0,limit:24,sfwOnly:true});return (r.posts||[]).map(transformBotbooruCard)}
         };
+        const catalogInput=unified.querySelector('[data-sx-catalog]');
+        const catalogs=catalogInput.value.split(',').map(x=>x.trim()).filter(Boolean).slice(0,10);
+        for(const [i,url] of catalogs.entries()){
+            jobs['external_'+i]=async()=>{
+                const u=new URL(url);
+                if(u.protocol!=='https:'||u.username||u.password)throw Error('HTTPS public catalogs only');
+                const response=await fetch(u.href,{credentials:'omit',referrerPolicy:'no-referrer'});
+                if(!response.ok)throw Error('Catalog HTTP '+response.status);
+                const data=await response.json();
+                const list=Array.isArray(data)?data:data.cards||data.characters||data.items||data.results||[];
+                if(!Array.isArray(list))throw Error('Unsupported catalog format');
+                return list.slice(0,5000).filter(x=>x&&typeof x==='object').map(x=>{
+                    const d=x.data||x;
+                    return {...d,name:d.name||d.title||d.roleCardName||'',description:d.description||d.roleCardIntroduction||'',tags:d.tags||d.roleCardTags||[],creator:d.creator||d.author||'',sourceService:'external',sourceUrl:u.href};
+                }).filter(x=>x.name&&(!query||[x.name,x.description,...(Array.isArray(x.tags)?x.tags:[])].join(' ').toLowerCase().includes(query.toLowerCase())));
+            };
+        }
+        status.textContent='Searching '+Object.keys(jobs).length+' sources…';
         try{
             const results=await Promise.allSettled(Object.entries(jobs).map(async ([source,fn])=>{let timer;try{const cards=await Promise.race([fn(),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('Timeout')),25000)})]);return (cards||[]).map(c=>({...c,sourceService:c.sourceService||source}))}finally{clearTimeout(timer)}}));
             const seen=new Set();const cards=results.flatMap(r=>r.status==='fulfilled'?r.value:[]).filter(c=>{
