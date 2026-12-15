@@ -5,3 +5,5 @@
 #sx-launch.sx-native-mounted{display:none!important}#sx-native-nav{flex:1;min-width:0;display:flex;justify-content:center;align-items:center}#sx-native-nav .drawer-icon{cursor:pointer;font-size:clamp(18px,5vw,32px);color:var(--SmartThemeBodyColor,#aaa)}
 
 #sx-character-launch{flex:0 0 auto;cursor:pointer;align-self:center}#sx-native-nav{display:none!important}
+
+#sx-root{position:fixed!important;inset:0!important;margin:0!important;width:100vw!important;height:100dvh!important;max-width:none!important;max-height:none!important;border:0!important;box-sizing:border-box!important;overflow:auto!important}#sx-root::backdrop{background:#10111a}#sx-root:not([open]){display:none!important}
