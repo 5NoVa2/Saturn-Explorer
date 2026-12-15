@@ -3,3 +3,5 @@
 #sx-launch{position:fixed!important;top:calc(env(safe-area-inset-top,0px) + 65px)!important;bottom:auto!important;right:8px!important;z-index:2147483000!important;display:block!important;pointer-events:auto!important;font-size:12px!important}#sx-root{z-index:2147483001!important}#sx-menu-entry{cursor:pointer;padding:8px}
 
 #sx-launch.sx-native-mounted{display:none!important}#sx-native-nav{flex:1;min-width:0;display:flex;justify-content:center;align-items:center}#sx-native-nav .drawer-icon{cursor:pointer;font-size:clamp(18px,5vw,32px);color:var(--SmartThemeBodyColor,#aaa)}
+
+#sx-character-launch{flex:0 0 auto;cursor:pointer;align-self:center}#sx-native-nav{display:none!important}
